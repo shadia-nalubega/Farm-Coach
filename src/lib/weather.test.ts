@@ -1,0 +1,3 @@
+import {expect,it} from 'vitest';import {farmWeatherAdvice} from './weather';
+it('flags heavy rainfall only when supported by forecast amounts',()=>{expect(farmWeatherAdvice([30,0],[]).alerts.length).toBe(1);expect(farmWeatherAdvice([2,2],[]).alerts.length).toBe(0);});
+it('requires seven forecast days for extended dryness',()=>{expect(farmWeatherAdvice([0],[]).alerts.length).toBe(0);expect(farmWeatherAdvice([0,0,0,0,0,0,0],[]).alerts.length).toBe(1);});

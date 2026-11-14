@@ -1,0 +1,18 @@
+# Farm Coach upgrade
+- [x] Contain Sunbird timeouts and provider failures inside the voice panel without a blank screen; verified typed timeout handling and a real unreadable-recording response.
+- [x] Make Luganda and English playback audible, retryable and controllable without changing chat intelligence.
+- [x] Remove visible Historical Market Watch labels and presentation while retaining evidence data.
+- [x] Add verified East African agricultural news ingestion, filters, details, explanations and homepage placement.
+- [x] Test voice controls, language continuity, news sources, mobile layouts and all 23 regressions; native listening review remains a gate below.
+- [x] Preserve homepage and improve enterprise imagery and question actions.
+- [x] Add shared consent-based district location selection.
+- [x] Add sourced historical observations, explainable filters and reports; no current demand fabricated.
+- [x] Add evidence-backed weekly brief, archive and Monday scheduled imports.
+- [x] Improve actual local weather and farming interpretation.
+- [x] Add protected owner partnership and revenue management; untracked farmer metrics disclosed.
+- [x] Integrate dedicated Sunbird Luganda recording, transcript correction and speech; certification pending.
+- [x] Add independent language/voice contract tests and native-review scenarios.
+- [x] Verify public flows, mobile layouts and all 14 tests.
+- [ ] Owner signed-in verification and role assignment — blocked: no owner auth account exists.
+- [ ] Current-demand integrations — blocked: RATIN query unavailable; WFP maize records are historical. Additional licensed feeds or verified buyer evidence required.
+- [ ] Luganda certification and production voice selection — blocked: native recordings/reviewers, confirmed Sunflower-14b availability and provider quotas/terms required.

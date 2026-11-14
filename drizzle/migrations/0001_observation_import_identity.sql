@@ -1,0 +1,1 @@
+ALTER TABLE public.market_observations ADD CONSTRAINT observation_identity UNIQUE (commodity,market,unit,observation_date,source_name,kind);
