@@ -1,29 +1,53 @@
-# Welcome to your Lovable project
+# Farm Coach 
 
-This project was built with [Lovable](https://lovable.dev).
+**Your AI-powered guide to starting and growing a farming venture.**
 
-## Build with Lovable
+## About Farm Coach
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Farm Coach is an AI-powered agricultural advisory platform designed to help aspiring farmers make informed decisions before investing in farming.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+Starting a farming venture can be overwhelming, especially when you don't know which enterprise to choose, how much capital you need, what resources are required, or whether there is a market for your intended produce.
 
-## Development
+Farm Coach helps bridge this information gap by assessing available resources, understanding local agricultural conditions, exploring market opportunities, and providing practical guidance for getting started.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## What Farm Coach Aims to Do
 
-```sh
-git clone <this-repository-url>
+- **Resource Assessment:** Evaluate available capital, land, water and other farming resources.
+- **Location-Based Guidance:** Consider geographical location, soil conditions, weather and seasonal factors.
+- **Explore Farming Opportunities:** Discover promising and emerging agricultural enterprises.
+- **Market Intelligence:** Understand market demand and potential opportunities.
+- **Investment Guidance:** Compare farming options, estimated costs, risks and potential returns.
+- **Practical Farm Planning:** Develop a structured starting plan based on available resources.
+- **Accessible AI Assistance:** Support farmers through understandable guidance in English and Luganda, including voice interaction.
+
+## Our Approach
+
+Farm Coach does not make farming investment decisions on behalf of users. Instead, it provides information, analysis and recommendations to help individuals evaluate their options and make informed decisions.
+
+## Technology Stack
+
+- TanStack Start
+- React
+- TypeScript
+- Tailwind CSS
+
+## Development Setup
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Installation
+
+```bash
+git clone <repository-url>
 cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
 
-## Built with
+## Vision
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+To make practical agricultural knowledge, market intelligence and farming guidance more accessible, helping more people confidently explore and enter agriculture.
