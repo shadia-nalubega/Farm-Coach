@@ -115,12 +115,12 @@ function Home() {
       </section>
 
       <section className="mx-auto -mt-6 max-w-7xl px-4 sm:px-6">
-        <div className="relative grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {quick.map((q) => (
             <Link
               key={q.label}
               to={q.to}
-              className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:-translate-y-0.5 sm:p-5"
+              className="group flex min-h-28 flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:-translate-y-0.5 sm:p-5"
             >
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-royal">
                 <q.icon className="h-5 w-5" />
