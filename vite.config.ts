@@ -5,6 +5,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // Only VITE_-prefixed values are exposed to browser bundles.
+  envPrefix: "VITE_",
   plugins: [
     tanstackStart({
       // Keep the custom SSR error wrapper as the server entry.
