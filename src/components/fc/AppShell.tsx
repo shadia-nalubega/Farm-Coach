@@ -175,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     </Link>
   );
   return (
-    <div className="min-h-screen bg-background">
+    <div className="app-shell min-h-screen bg-background">
       <div className="app-nav-theme">
         <div className="app-utility-bar">
           <div className="mx-auto flex min-h-8 max-w-[1440px] items-center px-4 sm:px-6">

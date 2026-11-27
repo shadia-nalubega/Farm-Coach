@@ -40,3 +40,7 @@ use the editor.
 - Sunbird voice runs through the linked server-only connector with explicit Luganda/English codes, editable transcripts, selectable catalogued voices and same-origin audio bytes; native certification is a separate release gate.
 - Agricultural news is Cloud-backed from verified official feeds with original URLs, separate publication/retrieval dates, deduplication and source status; articles never automatically become opportunity recommendations.
 - Weather charts use validated provider forecasts only; historical illustrative rainfall arrays are not plotted as measured or current weather.
+## Agent rules
+- Do not create new git branches. Work on the currently checked-out branch.
+- Do not commit or push. I will do that myself.
+- Never force push or rewrite pushed history.

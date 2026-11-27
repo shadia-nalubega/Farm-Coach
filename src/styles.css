@@ -456,6 +456,26 @@
   padding: 0.625rem;
   box-shadow: 0 16px 36px -24px rgb(8 69 42 / 30%);
   backdrop-filter: blur(12px);
+  animation: fc-coach-float 4.2s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+.landing-assistant-card:hover,
+.landing-assistant-card:focus-within {
+  animation-play-state: paused;
+  box-shadow: 0 18px 38px -20px rgb(12 87 56 / 36%), 0 0 20px rgb(111 150 61 / 17%);
+}
+
+@keyframes fc-coach-float {
+  0%,
+  100% {
+    transform: translateY(0);
+    box-shadow: 0 12px 28px -22px rgb(12 87 56 / 24%), 0 0 0 rgb(111 150 61 / 0%);
+  }
+  50% {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 38px -20px rgb(12 87 56 / 34%), 0 0 22px rgb(111 150 61 / 20%);
+  }
 }
 
 .landing-hero-cta {
@@ -473,6 +493,60 @@
 
   .landing-assistant-card {
     margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-hero-inner {
+    min-height: 0;
+  }
+
+  .landing-orbit-tile {
+    border-width: 3px;
+    border-radius: 0.875rem;
+  }
+
+  .landing-orbit-tile span {
+    padding: 0.4rem 0.45rem;
+    font-size: 0.65rem;
+  }
+
+  .landing-orbit-core {
+    width: 7.25rem;
+    height: 7.25rem;
+    border-width: 4px;
+  }
+
+  .landing-orbit-core > svg {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-shell .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-hero-visual {
+    width: min(100%, 23rem);
+  }
+
+  .landing-orbit-core {
+    width: 6.25rem;
+    height: 6.25rem;
+  }
+
+  .landing-orbit-tile span {
+    padding: 0.3rem 0.35rem;
+    font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-assistant-card {
+    animation: none !important;
+    will-change: auto;
   }
 }
 
