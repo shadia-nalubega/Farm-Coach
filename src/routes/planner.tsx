@@ -8,7 +8,7 @@ import { DISTRICTS, ENTERPRISES, compactUGX, districtById, enterpriseById, forma
 import { useLocalState, type SavedAssessment, type SavedFarm } from "@/lib/storage";
 import { useLang } from "@/lib/i18n";
 
-export const Route = createFileRoute("/planner")({staticData:{sitemap:true},
+export const Route = createFileRoute("/planner")({staticData:{sitemap:false},
   head: () => ({
     meta: [
       { title: "Farm Planner — My farms & Uganda season calendar" },
@@ -35,7 +35,7 @@ function Planner() {
   return (
     <>
       <PageHeader eyebrow={t("nav_planner")} title="Plan your farm, season by season" body="Your farms and assessments are saved on this device. Uganda has two main rainy seasons: Season A (March–June) and Season B (September–December).">
-        <button onClick={() => setOpen(true)} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-coral px-6 font-bold text-coral-foreground"><Plus className="h-4 w-4" /> {t("qa_farm")}</button>
+        <button onClick={() => setOpen(true)} className="mt-5 inline-flex h-12 items-center gap-2 rounded-md bg-primary px-6 font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {t("qa_farm")}</button>
       </PageHeader>
 
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6">

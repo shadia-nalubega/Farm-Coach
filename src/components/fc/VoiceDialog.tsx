@@ -298,7 +298,7 @@ export function VoiceDialog({ open, onOpenChange, messages, status, send, stop }
           <div className="flex items-center gap-2">
             {(phase === "speaking" || phase === "paused") && <Button onClick={pauseResume} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-primary" aria-label={phase === "paused" ? "Play" : "Pause"}>{phase === "paused" ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}</Button>}
             {phase !== "idle" && phase !== "listening" && <Button onClick={interrupt} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-primary" aria-label="Stop speaking"><Square className="h-4 w-4" /></Button>}
-            <Button onClick={phase === "listening" ? () => { if (lang === "lg") recorder.current?.stop(); else recRef.current?.stop(); } : listen} disabled={!supported} className="flex h-14 w-14 items-center justify-center rounded-full bg-coral text-coral-foreground shadow-soft disabled:opacity-40" aria-label={phase === "listening" ? "Stop listening" : "Start speaking"}>{phase === "listening" ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}</Button>
+            <Button onClick={phase === "listening" ? () => { if (lang === "lg") recorder.current?.stop(); else recRef.current?.stop(); } : listen} disabled={!supported} className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft disabled:opacity-40" aria-label={phase === "listening" ? "Stop listening" : "Start speaking"}>{phase === "listening" ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}</Button>
           </div>
         </div>
       </DialogContent>

@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { enterpriseImages, useFallbackImage } from "@/lib/enterprise-images";
 import { Button } from '@/components/ui/button';
 
-export const Route = createFileRoute("/explore/")({staticData:{sitemap:true},
+export const Route = createFileRoute("/explore/")({staticData:{sitemap:false},
   head: () => ({
     meta: [
       { title: "Explore farming in Uganda — Farm Coach" },

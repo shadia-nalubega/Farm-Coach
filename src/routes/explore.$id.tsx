@@ -3,7 +3,7 @@ import { ArrowLeft, Bug, Calculator, CalendarDays, Leaf, MessageSquareText, Rule
 import { useState } from "react";
 import { ZONES, enterpriseById, formatUGX } from "@/lib/data";
 
-export const Route = createFileRoute("/explore/$id")({staticData:{sitemap:true},
+export const Route = createFileRoute("/explore/$id")({staticData:{sitemap:false},
   loader: ({ params }) => {
     const e = enterpriseById(params.id);
     if (!e) throw notFound();
@@ -67,7 +67,7 @@ function Detail() {
           </dl>
           <p className="mt-3 text-xs text-primary-foreground/70">Per cycle: {e.cycle}. Estimates; actual results depend on management, weather and prices.</p>
           <Link to="/ask" search={{ q: `Help me plan ${units} × ${e.unit} of ${e.name}. What will I need and in what order?` }}
-            className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-coral font-bold text-coral-foreground"><MessageSquareText className="h-4 w-4" /> Plan this with Farm Coach</Link>
+            className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary font-bold text-primary-foreground"><MessageSquareText className="h-4 w-4" /> Plan this with Farm Coach</Link>
         </aside>
       </div>
     </div>

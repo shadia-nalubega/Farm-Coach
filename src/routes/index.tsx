@@ -1,39 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BookOpen,
-  Compass,
-  MapPin,
-  MessageSquareText,
-  Mic,
-  Sprout,
-  Tractor,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Compass, MapPin, Store, Tractor } from "lucide-react";
 import hero from "@/assets/hero-farm.jpg";
-import coach from "@/assets/coach-portrait.jpg";
-import passion from "@/assets/passion-fruit.jpg";
-import dairy from "@/assets/dairy.jpg";
-import { useLang } from "@/lib/i18n";
-import { ENTERPRISES, compactUGX, grossMargin } from "@/lib/data";
-import { enterpriseImages, useFallbackImage } from "@/lib/enterprise-images";
+import { FarmCoachWidget } from "@/components/fc/AppShell";
+import { PhoenixMark } from "@/components/fc/PhoenixMark";
 import { Button } from "@/components/ui/button";
-import { HomeIntelligence } from "@/components/fc/HomeIntelligence";
-import { HomeNews } from "@/components/fc/HomeNews";
+import { enterpriseImages, useFallbackImage } from "@/lib/enterprise-images";
+import { ENTERPRISES } from "@/lib/data";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Farm Coach — Your farming journey starts here" },
+      { title: "FarmCoach — Practical guidance for your farming journey" },
       {
         name: "description",
         content:
-          "Talk or chat with Farm Coach to find what you can farm in Uganda, what it costs and where to sell.",
+          "Explore what you can grow or raise, how to start with the resources you have, and what to consider before investing in farming in Uganda.",
       },
-      { property: "og:title", content: "Farm Coach — Your farming journey starts here" },
+      { property: "og:title", content: "FarmCoach — Practical guidance for your farming journey" },
       {
         property: "og:description",
-        content: "An intelligent farming partner for Uganda, in English and Luganda.",
+        content: "Practical farming guidance for aspiring and small-scale farmers in Uganda.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -44,210 +32,195 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { t } = useLang();
-  const quick = [
-    { label: t("qa_opps"), icon: Compass, to: "/opportunities" as const },
-    { label: t("qa_learn"), icon: BookOpen, to: "/explore" as const },
-    { label: t("qa_farm"), icon: Tractor, to: "/planner" as const },
+  const services = [
+    {
+      title: "Explore Farming Opportunities",
+      body: "Compare enterprises with your location, land, budget and available resources.",
+      icon: Compass,
+      to: "/opportunities" as const,
+    },
+    {
+      title: "Learn About Farming",
+      body: "Read practical crop and livestock guides for getting started in Uganda.",
+      icon: BookOpen,
+      to: "/explore" as const,
+    },
+    {
+      title: "Create My First Farm",
+      body: "Save a farm, record what you have and prepare a seasonal plan.",
+      icon: Tractor,
+      to: "/planner" as const,
+    },
+    {
+      title: "Explore Farm Markets",
+      body: "Review sourced prices and market information where available.",
+      icon: Store,
+      to: "/markets" as const,
+    },
   ];
   const questions = [t("q1"), t("q2"), t("q3"), t("q4"), t("q5")];
+  const enterprises = ["coffee", "matooke", "passion", "broilers", "layers", "tilapia"];
+  const heroTiles = [
+    {
+      id: "coffee",
+      label: "Coffee & crops",
+      className: "landing-orbit-tile landing-orbit-tile-coffee",
+    },
+    {
+      id: "dairy",
+      label: "Livestock",
+      className: "landing-orbit-tile landing-orbit-tile-livestock",
+    },
+    { id: "tilapia", label: "Fisheries", className: "landing-orbit-tile landing-orbit-tile-fish" },
+  ];
+
   return (
-    <>
-      <section className="relative overflow-hidden">
-        <img
-          src={hero}
-          alt="Matooke, maize and a greenhouse on a farm in central Uganda"
-          width={1600}
-          height={1008}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-hero-scrim" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-14 pt-20 sm:px-6 md:pt-28 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:pb-20">
-          <div className="text-primary-foreground">
-            <p className="inline-flex items-center gap-2 rounded-full bg-card/15 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur">
-              <MapPin className="h-3.5 w-3.5" /> Uganda
+    <div className="public-landing">
+      <section className="landing-hero">
+        <div className="landing-hero-inner mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[0.98fr_1.02fr] lg:gap-12 lg:py-14">
+          <div className="landing-hero-copy">
+            <p className="landing-eyebrow">
+              <MapPin className="h-4 w-4" /> Uganda · Farming guidance
             </p>
-            <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              {t("hero_title")}
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-primary-foreground/85">
-              {t("hero_body")}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/ask"
-                search={{ mode: "voice" }}
-                className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-coral px-7 text-base font-bold text-coral-foreground shadow-soft transition hover:brightness-110"
+            <h1 className="landing-display mt-5 max-w-2xl">{t("hero_title")}</h1>
+            <p className="mt-5 max-w-xl text-base leading-7 sm:text-lg">{t("hero_body")}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Button
+                asChild
+                className="public-cta landing-hero-cta h-13 rounded-[10px] px-6 text-base sm:text-lg"
               >
-                <Mic className="h-5 w-5" /> {t("talk")}
-              </Link>
-              <Link
-                to="/ask"
-                search={{ mode: undefined }}
-                className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full bg-card px-7 text-base font-bold text-primary transition hover:bg-secondary"
-              >
-                <MessageSquareText className="h-5 w-5" /> {t("chat")}
-              </Link>
+                <Link to="/signup">Get Started</Link>
+              </Button>
             </div>
-            <p className="mt-4 text-sm text-primary-foreground/75">{t("guest")}</p>
+            <div className="landing-assistant-card mt-6">
+              <FarmCoachWidget />
+            </div>
           </div>
-          <div className="hidden rounded-3xl bg-card/95 p-5 shadow-soft backdrop-blur lg:block">
-            <div className="flex items-center gap-3">
-              <img
-                src={coach}
-                alt="Farm Coach advisor"
-                width={56}
-                height={56}
-                className="h-14 w-14 rounded-full object-cover object-top"
-              />
-              <div>
-                <p className="font-bold text-primary">Farm Coach</p>
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-forest">
-                  <span className="h-2 w-2 rounded-full bg-forest" /> Ready to help
-                </p>
+          <div className="landing-hero-visual" aria-hidden="true">
+            <div className="landing-orbit-landscape">
+              <img src={hero} alt="" width={1600} height={1008} fetchPriority="high" />
+            </div>
+            {heroTiles.map((tile) => (
+              <div className={tile.className} key={tile.id}>
+                <img src={enterpriseImages[tile.id]} alt="" />
+                <span>{tile.label}</span>
               </div>
+            ))}
+            <div className="landing-orbit-core">
+              <PhoenixMark className="h-12 w-12" />
+              <span>FarmCoach</span>
             </div>
-            <p className="mt-4 rounded-2xl rounded-tl-sm bg-secondary p-4 text-sm leading-relaxed text-foreground">
-              "Wasuze otya! Tell me about your land and your budget, and I'll show you what can
-              realistically work, what it will cost, and who will buy from you."
-            </p>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto -mt-6 max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {quick.map((q) => (
-            <Link
-              key={q.label}
-              to={q.to}
-              className="group flex min-h-28 flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition hover:-translate-y-0.5 sm:p-5"
-            >
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-royal">
-                <q.icon className="h-5 w-5" />
-              </span>
-              <span className="text-sm font-bold leading-snug text-primary sm:text-base">
-                {q.label}
-              </span>
-              <ArrowRight className="mt-auto h-4 w-4 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-coral" />
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-8 rounded-3xl bg-gradient-plum p-6 text-primary-foreground sm:p-10 lg:grid-cols-2">
-          <div>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {t("five_title")}
-            </h2>
-            <p className="mt-3 text-primary-foreground/80">
-              Answer five short questions about your goal, land, district, experience and money.
-              Farm Coach ranks the enterprises that fit you, with real costs in UGX.
+      <section
+        id="guidance"
+        className="landing-section mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
+      >
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+          <div className="max-w-md">
+            <p className="landing-kicker">A good place to begin</p>
+            <h2 className="landing-heading mt-3">{t("five_title")}</h2>
+            <p className="mt-4 text-sm leading-6 text-muted-foreground sm:text-base">
+              Start with the questions on your mind. FarmCoach can help you think through your goal,
+              resources and next steps.
             </p>
-            <Link
-              to="/discover"
-              className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-coral px-6 font-bold text-coral-foreground"
-            >
+            <Link to="/discover" className="landing-text-link mt-5 inline-flex items-center gap-2">
               {t("find_my_fit")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <ol className="space-y-2.5">
-            {questions.map((q, i) => (
-              <li key={q}>
-                <Button
-                  asChild
-                  variant="ghost"
-                  className="question-glass h-auto w-full justify-start whitespace-normal rounded-2xl bg-card/10 px-4 py-3 text-left text-primary-foreground"
-                >
-                  <Link to="/ask" search={{ q }}>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-sm font-extrabold text-primary">
-                      {i + 1}
-                    </span>
-                    <span className="font-semibold">{q}</span>
-                  </Link>
-                </Button>
+          <ol className="grid gap-3 sm:grid-cols-2">
+            {questions.map((question, index) => (
+              <li key={question} className="h-full">
+                <Link to="/ask" search={{ q: question }} className="landing-question-card">
+                  <span className="landing-question-number">{index + 1}</span>
+                  <span className="font-semibold leading-6">{question}</span>
+                  <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-primary/60" />
+                </Link>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-coral">
-              Productive Uganda
-            </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-primary sm:text-3xl">
-              Enterprises farmers are growing today
-            </h2>
+      <section id="enterprises" className="landing-enterprises">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="landing-kicker">Explore by enterprise</p>
+              <h2 className="landing-heading mt-3">Farming options to learn about</h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
+                Browse practical introductions to crops, livestock and aquaculture in Uganda.
+              </p>
+            </div>
+            <Link to="/auth" className="landing-text-link inline-flex items-center gap-2">
+              Sign in to explore <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-          <Link
-            to="/explore"
-            className="hidden items-center gap-1 text-sm font-bold text-royal sm:inline-flex"
-          >
-            See all <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <Feature img={passion} title="Passion fruit" sub="Fruits from month 7" id="passion" />
-          <Feature img={dairy} title="Dairy cattle" sub="Daily milk income" id="dairy" />
-          <div className="grid grid-cols-2 gap-3">
-            {ENTERPRISES.filter((e) =>
-              ["matooke", "maize", "broilers", "coffee"].includes(e.id),
-            ).map((e) => (
-              <Link
-                key={e.id}
-                to="/explore/$id"
-                params={{ id: e.id }}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-4 hover:border-royal"
-              >
-                <img
-                  src={enterpriseImages[e.id]}
-                  onError={useFallbackImage}
-                  alt={e.name}
-                  width={1024}
-                  height={768}
-                  loading="lazy"
-                  className="h-20 w-full rounded-lg object-cover transition duration-500 hover:scale-105"
-                />
-                <div className="mt-6">
-                  <p className="font-bold text-primary">{e.name}</p>
-                  <p className="text-xs font-semibold text-forest">
-                    {compactUGX(grossMargin(e))} margin
-                  </p>
-                </div>
-              </Link>
-            ))}
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {enterprises.map((id) => {
+              const enterprise = ENTERPRISES.find((item) => item.id === id);
+              if (!enterprise) return null;
+              return (
+                <Link
+                  key={enterprise.id}
+                  to="/explore/$id"
+                  params={{ id: enterprise.id }}
+                  className="landing-enterprise-card group"
+                >
+                  <div className="overflow-hidden bg-secondary">
+                    <img
+                      src={enterpriseImages[enterprise.id]}
+                      onError={useFallbackImage}
+                      alt={enterprise.name}
+                      width={1024}
+                      height={768}
+                      loading="lazy"
+                      className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-3 p-4">
+                    <div>
+                      <h3 className="font-bold text-primary">{enterprise.name}</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">Explore production guide</p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-primary transition group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
-      <HomeIntelligence />
-      <HomeNews />
-    </>
-  );
-}
 
-function Feature({ img, title, sub, id }: { img: string; title: string; sub: string; id: string }) {
-  return (
-    <Link
-      to="/explore/$id"
-      params={{ id }}
-      className="group relative block aspect-[4/3] overflow-hidden rounded-2xl md:aspect-auto md:min-h-72"
-    >
-      <img
-        src={img}
-        alt={title}
-        loading="lazy"
-        width={816}
-        height={816}
-        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-      />
-      <div className="absolute inset-0 bg-hero-scrim" />
-      <div className="absolute bottom-0 p-5 text-primary-foreground">
-        <p className="text-lg font-extrabold">{title}</p>
-        <p className="text-sm text-primary-foreground/80">{sub}</p>
-      </div>
-    </Link>
+      <section
+        id="services"
+        className="landing-section mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
+      >
+        <div className="max-w-2xl">
+          <p className="landing-kicker">Your next step</p>
+          <h2 className="landing-heading mt-3">Useful tools for your farming journey</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
+            Sign in to use FarmCoach’s planning, learning and market tools.
+          </p>
+        </div>
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {services.map((service) => (
+            <Link key={service.title} to={service.to} className="landing-service-card group">
+              <span className="landing-service-icon">
+                <service.icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-5 font-bold text-primary">{service.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{service.body}</p>
+              <span className="landing-card-link mt-5">
+                Sign in to continue{" "}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

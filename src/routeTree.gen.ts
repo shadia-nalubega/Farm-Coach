@@ -14,11 +14,14 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BriefRouteImport } from './routes/brief'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as MarketsRouteImport } from './routes/markets'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as PlannerRouteImport } from './routes/planner'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WeatherRouteImport } from './routes/weather'
 import { Route as AuthenticatedBusinessRouteImport } from './routes/_authenticated/business'
@@ -57,6 +60,16 @@ const BriefRoute = BriefRouteImport.update({
   path: '/brief',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
@@ -80,6 +93,11 @@ const OpportunitiesRoute = OpportunitiesRouteImport.update({
 const PlannerRoute = PlannerRouteImport.update({
   id: '/planner',
   path: '/planner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -154,11 +172,14 @@ export interface FileRoutesByFullPath {
   '/ask': typeof AskRoute
   '/auth': typeof AuthRoute
   '/brief': typeof BriefRoute
+  '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/markets': typeof MarketsRoute
   '/news': typeof NewsRouteWithChildren
   '/opportunities': typeof OpportunitiesRouteWithChildren
   '/planner': typeof PlannerRoute
+  '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/weather': typeof WeatherRoute
   '/business': typeof AuthenticatedBusinessRoute
@@ -178,9 +199,12 @@ export interface FileRoutesByTo {
   '/ask': typeof AskRoute
   '/auth': typeof AuthRoute
   '/brief': typeof BriefRoute
+  '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/markets': typeof MarketsRoute
   '/planner': typeof PlannerRoute
+  '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/weather': typeof WeatherRoute
   '/business': typeof AuthenticatedBusinessRoute
@@ -202,11 +226,14 @@ export interface FileRoutesById {
   '/ask': typeof AskRoute
   '/auth': typeof AuthRoute
   '/brief': typeof BriefRoute
+  '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRoute
   '/discover': typeof DiscoverRoute
   '/markets': typeof MarketsRoute
   '/news': typeof NewsRouteWithChildren
   '/opportunities': typeof OpportunitiesRouteWithChildren
   '/planner': typeof PlannerRoute
+  '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/weather': typeof WeatherRoute
   '/_authenticated/business': typeof AuthenticatedBusinessRoute
@@ -228,11 +255,14 @@ export interface FileRouteTypes {
     | '/ask'
     | '/auth'
     | '/brief'
+    | '/community'
+    | '/dashboard'
     | '/discover'
     | '/markets'
     | '/news'
     | '/opportunities'
     | '/planner'
+    | '/signup'
     | '/sitemap.xml'
     | '/weather'
     | '/business'
@@ -252,9 +282,12 @@ export interface FileRouteTypes {
     | '/ask'
     | '/auth'
     | '/brief'
+    | '/community'
+    | '/dashboard'
     | '/discover'
     | '/markets'
     | '/planner'
+    | '/signup'
     | '/sitemap.xml'
     | '/weather'
     | '/business'
@@ -275,11 +308,14 @@ export interface FileRouteTypes {
     | '/ask'
     | '/auth'
     | '/brief'
+    | '/community'
+    | '/dashboard'
     | '/discover'
     | '/markets'
     | '/news'
     | '/opportunities'
     | '/planner'
+    | '/signup'
     | '/sitemap.xml'
     | '/weather'
     | '/_authenticated/business'
@@ -301,11 +337,14 @@ export interface RootRouteChildren {
   AskRoute: typeof AskRoute
   AuthRoute: typeof AuthRoute
   BriefRoute: typeof BriefRoute
+  CommunityRoute: typeof CommunityRoute
+  DashboardRoute: typeof DashboardRoute
   DiscoverRoute: typeof DiscoverRoute
   MarketsRoute: typeof MarketsRoute
   NewsRoute: typeof NewsRouteWithChildren
   OpportunitiesRoute: typeof OpportunitiesRouteWithChildren
   PlannerRoute: typeof PlannerRoute
+  SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WeatherRoute: typeof WeatherRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -353,6 +392,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BriefRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/discover': {
       id: '/discover'
       path: '/discover'
@@ -386,6 +439,13 @@ declare module '@tanstack/react-router' {
       path: '/planner'
       fullPath: '/planner'
       preLoaderRoute: typeof PlannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -525,11 +585,14 @@ const rootRouteChildren: RootRouteChildren = {
   AskRoute: AskRoute,
   AuthRoute: AuthRoute,
   BriefRoute: BriefRoute,
+  CommunityRoute: CommunityRoute,
+  DashboardRoute: DashboardRoute,
   DiscoverRoute: DiscoverRoute,
   MarketsRoute: MarketsRoute,
   NewsRoute: NewsRouteWithChildren,
   OpportunitiesRoute: OpportunitiesRouteWithChildren,
   PlannerRoute: PlannerRoute,
+  SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   WeatherRoute: WeatherRoute,
   ApiChatRoute: ApiChatRoute,

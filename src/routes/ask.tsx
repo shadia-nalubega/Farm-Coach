@@ -11,7 +11,7 @@ import { VoiceDialog } from "@/components/fc/VoiceDialog";
 import { messageText } from "@/components/fc/chat-utils";
 import { RichText } from "@/components/fc/RichText";
 
-export const Route = createFileRoute("/ask")({staticData:{sitemap:true},
+export const Route = createFileRoute("/ask")({staticData:{sitemap:false},
   validateSearch: (s: Record<string, unknown>): { mode?: "voice" | undefined; q?: string | undefined } => ({
     mode: s["mode"] === "voice" ? "voice" : undefined,
     q: typeof s["q"] === "string" ? s["q"] : undefined,
@@ -126,7 +126,7 @@ function ChatPanel({ initial, persist, reset }: { initial: UIMessage[]; persist:
           {busy ? (
             <button type="button" onClick={stop} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-label="Stop"><Square className="h-4 w-4" /></button>
           ) : (
-            <button type="submit" disabled={!input.trim()} className="flex h-10 w-10 items-center justify-center rounded-full bg-coral text-coral-foreground disabled:opacity-40" aria-label={t("send")}><ArrowUp className="h-5 w-5" /></button>
+            <button type="submit" disabled={!input.trim()} className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground disabled:opacity-40" aria-label={t("send")}><ArrowUp className="h-5 w-5" /></button>
           )}
         </div>
       </form>

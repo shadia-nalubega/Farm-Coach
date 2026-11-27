@@ -6,13 +6,15 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  redirect,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { LangProvider } from "../lib/i18n";
-import { AppShell } from "../components/fc/AppShell";
+import { AppShell, PublicShell } from "../components/fc/AppShell";
 import { Toaster } from "../components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -75,6 +77,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
+  ssr: false,
+  beforeLoad: async ({ location }) => {
+    if (["/", "/auth", "/signup", "/sitemap.xml"].includes(location.pathname)) return;
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) {
+      if (typeof window !== "undefined")
+        window.sessionStorage.setItem("fc.returnTo", location.href);
+      throw redirect({ to: "/auth" });
+    }
+  },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -131,6 +143,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
@@ -144,9 +157,21 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
+        {pathname === "/auth" || pathname === "/signup" ? (
+          <main className="min-h-screen bg-background">
+            <Outlet />
+          </main>
+        ) : pathname === "/" ? (
+          <>
+            <PublicShell>
+              <Outlet />
+            </PublicShell>
+          </>
+        ) : (
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        )}
         <Toaster />
       </LangProvider>
     </QueryClientProvider>

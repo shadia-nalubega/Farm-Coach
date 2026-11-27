@@ -8,7 +8,7 @@ import { recommend, type Assessment } from "@/lib/recommend";
 import { useLocalState, type SavedAssessment } from "@/lib/storage";
 import { useLang } from "@/lib/i18n";
 
-export const Route = createFileRoute("/discover")({staticData:{sitemap:true},
+export const Route = createFileRoute("/discover")({staticData:{sitemap:false},
   head: () => ({
     meta: [
       { title: "What can I farm? — Farm Coach discovery" },
@@ -72,7 +72,7 @@ function Discover() {
             <article key={r.enterprise.id} className={`flex flex-col rounded-3xl border bg-card p-6 shadow-soft ${i === 0 ? "border-royal" : "border-border"}`}>
               <div className="flex items-start justify-between">
                 <div>
-                  {i === 0 && <span className="mb-2 inline-block rounded-full bg-coral px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-coral-foreground">Best fit</span>}
+                  {i === 0 && <span className="mb-2 inline-block rounded-md bg-secondary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-secondary-foreground">Best fit</span>}
                   <h2 className="text-xl font-extrabold text-primary">{r.enterprise.name}</h2>
                   <p className="text-sm text-muted-foreground">{r.enterprise.category} · {r.enterprise.cycle}</p>
                 </div>
@@ -127,7 +127,7 @@ function Discover() {
       </div>
       <div className="mt-8 flex justify-between">
         <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="inline-flex h-12 items-center gap-2 rounded-full px-5 font-bold text-primary disabled:opacity-30"><ArrowLeft className="h-4 w-4" /> Back</button>
-        <button onClick={() => setStep((s) => s + 1)} disabled={!canNext} className="inline-flex h-12 items-center gap-2 rounded-full bg-coral px-6 font-bold text-coral-foreground disabled:opacity-40">
+        <button onClick={() => setStep((s) => s + 1)} disabled={!canNext} className="inline-flex h-12 items-center gap-2 rounded-md bg-primary px-6 font-bold text-primary-foreground disabled:opacity-40">
           {step === 4 ? <>See my options <Sprout className="h-4 w-4" /></> : <>Next <ArrowRight className="h-4 w-4" /></>}
         </button>
       </div>

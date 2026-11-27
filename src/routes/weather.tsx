@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { farmWeatherAdvice } from "@/lib/weather";
 import { useLang } from "@/lib/i18n";
 
-export const Route = createFileRoute("/weather")({staticData:{sitemap:true},
+export const Route = createFileRoute("/weather")({staticData:{sitemap:false},
   head: () => ({
     meta: [
       { title: "Weather & climate for Ugandan farmers — Farm Coach" },
