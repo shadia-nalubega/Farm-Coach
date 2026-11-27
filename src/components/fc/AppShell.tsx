@@ -101,7 +101,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
                   <Menu className="h-5 w-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80 bg-background">
+              <SheetContent side="right" className="w-[min(20rem,calc(100vw-1rem))] bg-background">
                 <SheetHeader>
                   <SheetTitle className="text-left">
                     <PhoenixLockup />
@@ -219,7 +219,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="hidden gap-2 rounded-md sm:inline-flex"
+                    className="hidden gap-2 rounded-md xl:inline-flex"
                   >
                     Account <ChevronDown className="h-4 w-4" />
                   </Button>
@@ -243,7 +243,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Menu className="h-5 w-5" />
                   </button>
                 </SheetTrigger>
-                <SheetContent side="right" className="app-nav-theme w-80 overflow-y-auto bg-card">
+                <SheetContent
+                  side="right"
+                  className="app-nav-theme w-[min(20rem,calc(100vw-1rem))] overflow-y-auto bg-card"
+                >
                   <SheetHeader>
                     <SheetTitle className="text-left">
                       <PhoenixLockup />
@@ -251,6 +254,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </SheetHeader>
                   <nav aria-label="Main navigation" className="mt-6 space-y-1">
                     {APP_NAV.map((item) => navLink(item, true))}
+                    <Link
+                      to="/planner"
+                      onClick={() => setOpen(false)}
+                      className="flex w-full items-center rounded-md px-3 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-secondary hover:text-primary"
+                    >
+                      Profile & farms
+                    </Link>
                   </nav>
                   <Button variant="outline" className="mt-5 w-full" onClick={signOut}>
                     <LogOut className="mr-2 h-4 w-4" />

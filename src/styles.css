@@ -682,3 +682,106 @@
   align-items: center;
   gap: 0.35rem;
 }
+
+/* Small-screen behavior shared by the public site and authenticated workspace. */
+@media (max-width: 767px) {
+  .app-shell,
+  .public-site {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app-shell :where(main, section, article, form, fieldset),
+  .public-site :where(main, section, article, form, fieldset) {
+    min-width: 0;
+  }
+
+  .app-shell :where(.grid, .flex) > *,
+  .public-site :where(.grid, .flex) > * {
+    min-width: 0;
+  }
+
+  .app-shell :where(img, video, canvas),
+  .public-site :where(img, video, canvas) {
+    max-width: 100%;
+  }
+
+  .app-shell :where(h1, h2, h3, p, a, label, td, th),
+  .public-site :where(h1, h2, h3, p, a, label, td, th) {
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell :where(button, [role="button"]),
+  .public-site :where(button, [role="button"]) {
+    min-height: 2.75rem;
+  }
+
+  .app-shell :where(input, select, textarea),
+  .public-site :where(input, select, textarea) {
+    max-width: 100%;
+    font-size: max(1rem, 16px);
+  }
+
+  .app-shell table,
+  .public-site table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .app-shell [data-recharts-wrapper],
+  .public-site [data-recharts-wrapper] {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 479px) {
+  .app-shell .app-utility-bar {
+    font-size: 0.66rem;
+  }
+
+  .app-shell .app-nav-theme > header > div,
+  .public-site .public-header > div {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .app-shell .app-nav-theme > header > div > a,
+  .public-site .public-header > div > a {
+    gap: 0.35rem;
+  }
+
+  .app-shell .app-nav-theme > header > div > a span:last-child,
+  .public-site .public-header > div > a span:last-child {
+    font-size: 1rem;
+  }
+
+  .app-shell .app-nav-theme > header > div > div,
+  .public-site .public-header > div > div {
+    gap: 0.35rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-shell .app-nav-theme > header > div,
+  .public-site .public-header > div {
+    padding-inline: 0.625rem;
+  }
+
+  .app-shell .app-nav-theme > header > div > a svg,
+  .public-site .public-header > div > a svg {
+    height: 1.875rem;
+    width: 1.875rem;
+  }
+
+  .app-shell .app-nav-theme > header > div > div > div[role="group"],
+  .public-site .public-header > div > div > div[role="group"] {
+    padding: 0.125rem;
+  }
+
+  .app-shell .app-nav-theme > header > div > div > div[role="group"] button,
+  .public-site .public-header > div > div > div[role="group"] button {
+    min-height: 2.25rem;
+    padding-inline: 0.5rem;
+  }
+}
