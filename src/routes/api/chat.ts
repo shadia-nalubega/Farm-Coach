@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, type UIMessage } from "ai";
-import { createResponsesCall } from "@/server/ai/responses";
+import { createGeminiCall } from "@/server/ai/gemini";
 import { ENTERPRISES, ZONES, districtById, PRICES } from "@/lib/data";
 
 function systemPrompt(lang: string, district?: string) {
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/api/chat")({staticData:{sitemap:false},
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env["LOVABLE_API_KEY"];
+        const apiKey = process.env["GEMINI_API_KEY"];
         if (!apiKey) return new Response(JSON.stringify({ error: "Farm Coach is not configured yet." }), { status: 500 });
         const body = (await request.json()) as { messages: UIMessage[]; lang?: string; district?: string };
         if(!Array.isArray(body.messages) || body.messages.length>200)return Response.json({error:'Please send a valid conversation.'},{status:400});
@@ -38,13 +38,12 @@ export const Route = createFileRoute("/api/chat")({staticData:{sitemap:false},
         const publicKey=process.env['SUPABASE_PUBLISHABLE_KEY'];const url=process.env['SUPABASE_URL'];
         let evidence='No verified live market observations are available. Ask the farmer to confirm current quotes.';
         if(publicKey&&url){const client=createClient(url,publicKey,{auth:{persistSession:false},global:{fetch:(input,init)=>{const headers=new Headers(init?.headers);if(publicKey.startsWith('sb_'))headers.delete('Authorization');headers.set('apikey',publicKey);return fetch(input,{...init,headers});}}});const {data}=await client.from('market_observations').select('commodity,market,price,unit,observation_date,source_name,source_url,kind,detail').eq('verified',true).order('observation_date',{ascending:false}).limit(12);if(data?.length)evidence=JSON.stringify(data);}
-        const call = createResponsesCall(
+        return createGeminiCall(
           request,
-          { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey, model: "openai/gpt-6-astra" },
+          apiKey,
           messages,
           systemPrompt(body.lang ?? "en", body.district)+`\nRetrieved verified observations (dates matter; historical prices are not current demand): ${evidence}`,
         );
-        return call.response();
       },
     },
   },
