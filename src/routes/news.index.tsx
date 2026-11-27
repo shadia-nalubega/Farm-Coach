@@ -7,7 +7,7 @@ import { NewsCard } from '@/components/fc/NewsCard';
 import { newsCategories, newsQuery, newsUpdated } from '@/lib/news-query';
 import { Button } from '@/components/ui/button';
 
-export const Route = createFileRoute('/news/')({staticData:{sitemap:true},
+export const Route = createFileRoute('/news/')({staticData:{sitemap:false},
   loader: ({ context }) => context.queryClient.ensureQueryData(newsQuery),
   head: () => ({ meta: [
     { title: 'East African Agricultural News — Farm Coach' },

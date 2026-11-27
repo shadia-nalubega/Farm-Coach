@@ -9,6 +9,12 @@ type ServerEntry = {
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
 
+function applyPublicSupabaseEnvFallback() {
+  if (typeof process === "undefined") return;
+  process.env["SUPABASE_URL"] ??= process.env["VITE_SUPABASE_URL"];
+  process.env["SUPABASE_PUBLISHABLE_KEY"] ??= process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+}
+
 async function getServerEntry(): Promise<ServerEntry> {
   if (!serverEntryPromise) {
     serverEntryPromise = import("@tanstack/react-start/server-entry").then(
@@ -50,6 +56,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      applyPublicSupabaseEnvFallback();
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
