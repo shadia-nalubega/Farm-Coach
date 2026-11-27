@@ -10,6 +10,7 @@ import { DISTRICTS } from "@/lib/data";
 import { VoiceDialog } from "@/components/fc/VoiceDialog";
 import { messageText } from "@/components/fc/chat-utils";
 import { RichText } from "@/components/fc/RichText";
+import { apiUrl } from "@/lib/capacitor-runtime";
 
 export const Route = createFileRoute("/ask")({
   staticData: { sitemap: false },
@@ -94,7 +95,7 @@ function ChatPanel({
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
-        api: "/api/chat",
+        api: apiUrl("/api/chat"),
         body: () => ({ lang: ctx.current.lang, district: ctx.current.district }),
       }),
     [],

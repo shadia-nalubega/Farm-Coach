@@ -10,6 +10,7 @@ import { useLocalState } from "@/lib/storage";
 import { messageText } from "./chat-utils";
 import { RichText } from "./RichText";
 import { chunkSpeech } from "@/lib/speech";
+import { apiUrl } from "@/lib/capacitor-runtime";
 
 type Phase = "idle" | "listening" | "understanding" | "researching" | "preparing" | "speaking" | "paused";
 type SR = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; abort(): void;
@@ -54,7 +55,7 @@ export function VoiceDialog({ open, onOpenChange, messages, status, send, stop }
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    fetch(`/api/public/sunbird?language=${lang === "lg" ? "lug" : "eng"}`, { signal: controller.signal }).then(async (r) => {
+    fetch(`${apiUrl("/api/public/sunbird")}?language=${lang === "lg" ? "lug" : "eng"}`, { signal: controller.signal }).then(async (r) => {
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.error ?? 'The voice catalogue is unavailable.');
       setVoices((j.voices ?? []).filter((v: { name: string; gender: string }) => lang === "en" || v.gender === "male").map((v: { name: string }) => v.name));
@@ -108,7 +109,7 @@ export function VoiceDialog({ open, onOpenChange, messages, status, send, stop }
     if (!voice) throw new Error(`Choose ${lang === "lg" ? "a Luganda" : "an English"} voice, then try playback again.`);
     const controller = new AbortController();
     requestRef.current = controller;
-    const response = await fetch("/api/public/sunbird", {
+    const response = await fetch(apiUrl("/api/public/sunbird"), {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "speech", text, voice, language: lang === "lg" ? "lug" : "eng" }), signal: controller.signal,
     });
@@ -196,7 +197,7 @@ export function VoiceDialog({ open, onOpenChange, messages, status, send, stop }
           try {
             const form = new FormData();
             form.set("audio", new Blob(chunks, { type: recording.mimeType }), "recording.webm");
-            const response = await fetch("/api/public/sunbird", { method: "POST", body: form, signal: controller.signal });
+            const response = await fetch(apiUrl("/api/public/sunbird"), { method: "POST", body: form, signal: controller.signal });
             const result = await response.json();
             if (!response.ok || result.error) throw new Error(result.error ?? 'Transcription failed. Please record again.');
             if (typeof result.audio_transcription !== "string" || !result.audio_transcription.trim()) throw new Error("No Luganda words were recognised. Record again.");

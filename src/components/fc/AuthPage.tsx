@@ -4,6 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import farmImage from "@/assets/hero-farm.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { authClient, authRedirectUrl, isNativeApp, signInWithGoogleInSystemBrowser, syncNativeSessionToWebClient } from "@/lib/capacitor-runtime";
 
 export function AuthPage({ initialSignup = false }: { initialSignup?: boolean }) {
   const navigate = useNavigate();
@@ -39,13 +40,25 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
   }, [navigate]);
 
   useEffect(() => {
-    setRecovery(window.location.hash.includes("type=recovery"));
-    supabase.auth.getSession().then(({ data }) => {
+    const updateRecoveryState = () => setRecovery(window.location.hash.includes("type=recovery"));
+    updateRecoveryState();
+    authClient().auth.getSession().then(({ data }) => {
       if (data.session && !window.location.hash.includes("type=recovery")) {
         setSignedIn(true);
         void continueAfterAuth();
       }
     });
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session && !window.location.hash.includes("type=recovery")) {
+        setSignedIn(true);
+        void continueAfterAuth();
+      }
+    });
+    window.addEventListener("hashchange", updateRecoveryState);
+    return () => {
+      authListener.subscription.unsubscribe();
+      window.removeEventListener("hashchange", updateRecoveryState);
+    };
   }, [continueAfterAuth]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -57,17 +70,18 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
     }
     setBusy(true);
     const result = signup
-      ? await supabase.auth.signUp({
+      ? await authClient().auth.signUp({
           email,
           password,
-          options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/auth` },
+          options: { data: { full_name: name }, emailRedirectTo: authRedirectUrl() },
         })
-      : await supabase.auth.signInWithPassword({ email, password });
+      : await authClient().auth.signInWithPassword({ email, password });
     setBusy(false);
     if (result.error) {
       setMessage(result.error.message);
       return;
     }
+    if (result.data.session) await syncNativeSessionToWebClient();
     if (signup && !result.data.session) {
       setMessage("Check your email to confirm your account, then log in.");
       return;
@@ -77,12 +91,29 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
 
   async function google() {
     setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await authClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth` },
+      options: {
+        redirectTo: authRedirectUrl(),
+        ...(isNativeApp() ? { skipBrowserRedirect: true } : {}),
+      },
     });
     setBusy(false);
-    if (error) setMessage(error.message);
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+    // Native Google sign-in runs in the system browser, never inside the
+    // WKWebView. Supabase returns via a PKCE code to the registered app link.
+    if (isNativeApp()) {
+      if (data.url) {
+        try {
+          await signInWithGoogleInSystemBrowser(data.url);
+        } catch (openError) {
+          setMessage(openError instanceof Error ? openError.message : "Could not open Google sign-in.");
+        }
+      }
+    }
   }
 
   async function resetPassword() {
@@ -90,8 +121,8 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
       setMessage("Enter your email address first.");
       return;
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth`,
+    const { error } = await authClient().auth.resetPasswordForEmail(email, {
+      redirectTo: authRedirectUrl({ recovery: true }),
     });
     setMessage(error?.message ?? "Check your email for a password reset link.");
   }
@@ -161,7 +192,7 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
               className="mt-7 space-y-4"
               onSubmit={async (event) => {
                 event.preventDefault();
-                const { error } = await supabase.auth.updateUser({ password });
+                const { error } = await authClient().auth.updateUser({ password });
                 setMessage(error?.message ?? "Password updated. You can now log in.");
                 if (!error) setRecovery(false);
               }}

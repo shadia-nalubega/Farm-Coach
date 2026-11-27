@@ -17,6 +17,7 @@ import { LangProvider } from "../lib/i18n";
 import { AppShell, PublicShell } from "../components/fc/AppShell";
 import { Toaster } from "../components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { consumeNativeAuthUrl, installNativeAuthUrlListener, isNativeApp, openExternalUrl } from "@/lib/capacitor-runtime";
 
 function NotFoundComponent() {
   return (
@@ -145,12 +146,39 @@ function RootComponent() {
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
+    let removeNativeListener: (() => void) | undefined;
+    void installNativeAuthUrlListener(async (url) => {
+      try {
+        if (await consumeNativeAuthUrl(url)) {
+          await router.navigate({ to: "/auth" });
+          await router.invalidate();
+        }
+      } catch (error) {
+        console.error("Could not complete native sign-in callback", error);
+      }
+    }).then((remove) => {
+      removeNativeListener = remove;
+    }).catch((error) => console.error("Could not register native sign-in callback", error));
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
-    return () => data.subscription.unsubscribe();
+    const openExternalLinks = (event: MouseEvent) => {
+      if (!isNativeApp() || !(event.target instanceof Element)) return;
+      const anchor = event.target.closest<HTMLAnchorElement>('a[target="_blank"]');
+      if (!anchor?.href) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin === window.location.origin || !["http:", "https:"].includes(url.protocol)) return;
+      event.preventDefault();
+      void openExternalUrl(url.href);
+    };
+    document.addEventListener("click", openExternalLinks);
+    return () => {
+      removeNativeListener?.();
+      data.subscription.unsubscribe();
+      document.removeEventListener("click", openExternalLinks);
+    };
   }, [router, queryClient]);
 
   return (
