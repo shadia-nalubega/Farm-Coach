@@ -1,10 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Sprout } from "lucide-react";
 import farmImage from "@/assets/hero-farm.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { authClient, authRedirectUrl, isNativeApp, signInWithGoogleInSystemBrowser, syncNativeSessionToWebClient } from "@/lib/capacitor-runtime";
+import {
+  authClient,
+  authRedirectUrl,
+  isNativeApp,
+  signInWithGoogleInSystemBrowser,
+  syncNativeSessionToWebClient,
+} from "@/lib/capacitor-runtime";
 
 export function AuthPage({ initialSignup = false }: { initialSignup?: boolean }) {
   const navigate = useNavigate();
@@ -42,12 +48,14 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
   useEffect(() => {
     const updateRecoveryState = () => setRecovery(window.location.hash.includes("type=recovery"));
     updateRecoveryState();
-    authClient().auth.getSession().then(({ data }) => {
-      if (data.session && !window.location.hash.includes("type=recovery")) {
-        setSignedIn(true);
-        void continueAfterAuth();
-      }
-    });
+    authClient()
+      .auth.getSession()
+      .then(({ data }) => {
+        if (data.session && !window.location.hash.includes("type=recovery")) {
+          setSignedIn(true);
+          void continueAfterAuth();
+        }
+      });
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session && !window.location.hash.includes("type=recovery")) {
         setSignedIn(true);
@@ -110,7 +118,9 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
         try {
           await signInWithGoogleInSystemBrowser(data.url);
         } catch (openError) {
-          setMessage(openError instanceof Error ? openError.message : "Could not open Google sign-in.");
+          setMessage(
+            openError instanceof Error ? openError.message : "Could not open Google sign-in.",
+          );
         }
       }
     }
@@ -128,195 +138,176 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-6 sm:px-6 sm:py-10">
-      <section className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-soft lg:grid-cols-2">
-        <aside className="relative hidden min-h-[680px] overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-10">
-          <img
-            src={farmImage}
-            alt="Green farmland in Uganda"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/45 to-primary/20" />
-          <div className="relative z-10 flex items-center gap-3 rounded-2xl bg-black/15 p-3 text-white backdrop-blur-sm">
-            <span className="text-xl font-extrabold tracking-tight text-white">Farm Coach</span>
-          </div>
-          <div className="relative z-10 max-w-md text-white">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/75">
-              Agricultural information and services
-            </p>
-            <h2 className="mt-4 text-3xl font-extrabold leading-tight">
-              Your farm workspace, in one place.
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-white/80">
-              Access location-based guidance, farm plans and trusted agricultural resources.
-            </p>
-          </div>
-        </aside>
-        <div className="mx-auto w-full max-w-md p-6 sm:p-10 lg:py-12">
-          <Link
-            to="/"
-            aria-label="Farm Coach home"
-            className="inline-flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-royal"
-          >
-            <span className="text-xl font-extrabold tracking-tight text-primary">
-              Farm<span className="text-coral"> Coach</span>
-            </span>
-          </Link>
-          <h1 className="mt-7 text-3xl font-extrabold tracking-tight text-primary">
-            {recovery
-              ? "Reset your password"
-              : signedIn
-                ? "Welcome to Farm Coach"
+    <main className="auth-page">
+      <section className="auth-card" aria-label="Farm Coach account access">
+        <img src={farmImage} alt="Green farmland in Uganda" className="auth-landscape" />
+        <div className="auth-panel">
+          <div className="auth-content">
+            {!recovery && !signedIn && (
+              <nav className="auth-tabs" aria-label="Account access">
+                <Link
+                  to="/signup"
+                  aria-current={signup ? "page" : undefined}
+                  className={`auth-tab${signup ? " auth-tab-active" : ""}`}
+                >
+                  Sign up
+                </Link>
+                <Link
+                  to="/auth"
+                  aria-current={!signup ? "page" : undefined}
+                  className={`auth-tab${!signup ? " auth-tab-active" : ""}`}
+                >
+                  Log in
+                </Link>
+              </nav>
+            )}
+            <h1 className="auth-title">
+              {recovery
+                ? "Reset your password"
+                : signedIn
+                  ? "Welcome to Farm Coach"
+                  : signup
+                    ? "Create an account"
+                    : "Welcome back"}
+            </h1>
+            <p className="auth-description">
+              {recovery
+                ? "Choose a new password for your account."
                 : signup
-                  ? "Create your account"
-                  : "Welcome back"}
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {recovery
-              ? "Choose a new password for your account."
-              : signup
-                ? "Start planning your farming journey with practical, evidence-based guidance."
-                : "Log in to your farming workspace and continue where you left off."}
-          </p>
-          {signedIn && !recovery ? (
-            <div className="mt-7 space-y-3">
-              <Button className="w-full" onClick={() => void continueAfterAuth()}>
-                Open my dashboard
-              </Button>
-              <p className="text-center text-sm text-muted-foreground">
-                Your account is signed in.
-              </p>
-            </div>
-          ) : recovery ? (
-            <form
-              className="mt-7 space-y-4"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                const { error } = await authClient().auth.updateUser({ password });
-                setMessage(error?.message ?? "Password updated. You can now log in.");
-                if (!error) setRecovery(false);
-              }}
-            >
-              <PasswordInput
-                label="New password"
-                value={password}
-                onChange={setPassword}
-                visible={showPassword}
-                onToggle={() => setShowPassword(!showPassword)}
-              />
-              <Button className="w-full" type="submit">
-                Update password
-              </Button>
-            </form>
-          ) : (
-            <>
-              <form className="mt-7 space-y-4" onSubmit={submit}>
-                {signup && (
-                  <label className="block text-sm font-semibold text-primary">
-                    Full name
-                    <input
-                      required
-                      autoComplete="name"
-                      className="input-fc mt-2 bg-white"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                    />
-                  </label>
-                )}
-                <label className="block text-sm font-semibold text-primary">
-                  Email address
-                  <input
-                    type="email"
-                    required
-                    autoComplete="email"
-                    className="input-fc mt-2 bg-white"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                  />
-                </label>
+                  ? "Start farming with a clearer plan."
+                  : "Log in to your farming workspace and continue where you left off."}
+            </p>
+            {signedIn && !recovery ? (
+              <div className="auth-form-stack">
+                <Button className="auth-submit" onClick={() => void continueAfterAuth()}>
+                  Open my dashboard <ArrowRight aria-hidden="true" />
+                </Button>
+                <p className="auth-note">Your account is signed in.</p>
+              </div>
+            ) : recovery ? (
+              <form
+                className="auth-form-stack"
+                onSubmit={async (event) => {
+                  event.preventDefault();
+                  const { error } = await authClient().auth.updateUser({ password });
+                  setMessage(error?.message ?? "Password updated. You can now log in.");
+                  if (!error) setRecovery(false);
+                }}
+              >
                 <PasswordInput
-                  label="Password"
+                  label="New password"
                   value={password}
                   onChange={setPassword}
                   visible={showPassword}
                   onToggle={() => setShowPassword(!showPassword)}
-                  minLength={signup ? 8 : undefined}
+                  minLength={8}
                 />
-                {signup && (
-                  <label className="block text-sm font-semibold text-primary">
-                    Confirm password
-                    <input
-                      type="password"
-                      required
-                      autoComplete="new-password"
-                      minLength={8}
-                      className="input-fc mt-2 bg-white"
-                      value={confirmPassword}
-                      onChange={(event) => setConfirmPassword(event.target.value)}
-                    />
-                  </label>
-                )}
-                {!signup && (
-                  <div className="-mt-1 text-right">
-                    <button
-                      type="button"
-                      className="text-sm font-semibold text-royal hover:underline"
-                      onClick={() => void resetPassword()}
-                    >
-                      Forgot password?
-                    </button>
-                  </div>
-                )}
-                <Button
-                  className="h-11 w-full rounded-[0.675rem] px-6 text-base"
-                  type="submit"
-                  disabled={busy}
-                >
-                  {busy ? "Please wait…" : signup ? "Create Account" : "Login"}
+                <Button className="auth-submit" type="submit">
+                  Update password <ArrowRight aria-hidden="true" />
                 </Button>
               </form>
-              <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-border" />
-                or continue with
-                <span className="h-px flex-1 bg-border" />
-              </div>
-              <Button
-                variant="outline"
-                className="h-11 w-full rounded-[0.675rem] bg-white px-6 text-base"
-                disabled={busy}
-                onClick={() => void google()}
-              >
-                Continue with Google
-              </Button>
-              {!signup && (
-                <div className="mt-4 text-center text-sm text-muted-foreground">
-                  New to Farm Coach?{" "}
-                  <Link to="/signup" className="font-bold text-royal hover:underline">
-                    Create an account
-                  </Link>
+            ) : (
+              <>
+                <form className="auth-form-stack" onSubmit={submit}>
+                  {signup && (
+                    <label className="auth-field">
+                      Full name
+                      <input
+                        required
+                        autoComplete="name"
+                        className="auth-input"
+                        placeholder="Your full name"
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                      />
+                    </label>
+                  )}
+                  <label className="auth-field">
+                    Email address
+                    <input
+                      type="email"
+                      required
+                      autoComplete="email"
+                      className="auth-input"
+                      placeholder="name@example.com"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  </label>
+                  <PasswordInput
+                    label="Password"
+                    value={password}
+                    onChange={setPassword}
+                    visible={showPassword}
+                    onToggle={() => setShowPassword(!showPassword)}
+                    minLength={signup ? 8 : undefined}
+                  />
+                  {signup && (
+                    <label className="auth-field">
+                      Confirm password
+                      <input
+                        type="password"
+                        required
+                        autoComplete="new-password"
+                        minLength={8}
+                        className="auth-input"
+                        placeholder="Enter your password again"
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                      />
+                    </label>
+                  )}
+                  {!signup && (
+                    <div className="auth-forgot">
+                      <button type="button" onClick={() => void resetPassword()}>
+                        Forgot password?
+                      </button>
+                    </div>
+                  )}
+                  <Button className="auth-submit" type="submit" disabled={busy}>
+                    {busy ? "Please wait…" : signup ? "Create account" : "Log in"}
+                    {!busy && <ArrowRight aria-hidden="true" />}
+                  </Button>
+                </form>
+                <div className="auth-divider">
+                  <span />
+                  or continue with
+                  <span />
                 </div>
-              )}
-              {signup && (
-                <div className="mt-4 text-center text-sm text-muted-foreground">
-                  Already have an account?{" "}
-                  <Link to="/auth" className="font-bold text-royal hover:underline">
-                    Log in
-                  </Link>
-                </div>
-              )}
-            </>
-          )}
-          {message && (
-            <p role="status" className="mt-4 rounded-xl bg-secondary p-3 text-sm text-primary">
-              {message}
-            </p>
-          )}
-          <Link
-            to="/"
-            className="mt-6 block text-center text-xs font-semibold text-muted-foreground hover:text-primary"
-          >
-            Back to Farm Coach
-          </Link>
+                <Button
+                  variant="outline"
+                  className="auth-google"
+                  disabled={busy}
+                  onClick={() => void google()}
+                >
+                  <GoogleMark />
+                  Continue with Google
+                </Button>
+              </>
+            )}
+            {message && (
+              <p role="status" className="auth-message">
+                {message}
+              </p>
+            )}
+            {!signedIn && !recovery && (
+              <p className="auth-switch">
+                {signup ? "Already have an account?" : "New to Farm Coach?"}{" "}
+                <Link to={signup ? "/auth" : "/signup"}>
+                  {signup ? "Log in" : "Create an account"}
+                </Link>
+              </p>
+            )}
+            <Link to="/" className="auth-brand" aria-label="Farm Coach home">
+              <span className="auth-brand-icon">
+                <Sprout aria-hidden="true" />
+              </span>
+              <span>
+                <strong>Farm Coach</strong>
+                <small>Smart Farming Guidance</small>
+              </span>
+            </Link>
+          </div>
         </div>
       </section>
     </main>
@@ -339,21 +330,22 @@ function PasswordInput({
   minLength?: number | undefined;
 }) {
   return (
-    <label className="block text-sm font-semibold text-primary">
+    <label className="auth-field">
       {label}
-      <span className="relative mt-2 block">
+      <span className="auth-password-wrap">
         <input
           type={visible ? "text" : "password"}
           required
           autoComplete={label === "New password" ? "new-password" : "current-password"}
           minLength={minLength}
-          className="input-fc bg-white pr-12"
+          className="auth-input auth-password-input"
+          placeholder={label === "New password" ? "Enter a new password" : "Enter your password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
         <button
           type="button"
-          className="absolute inset-y-0 right-2 inline-flex w-10 items-center justify-center text-muted-foreground"
+          className="auth-password-toggle"
           onClick={onToggle}
           aria-label={visible ? "Hide password" : "Show password"}
         >
@@ -361,5 +353,28 @@ function PasswordInput({
         </button>
       </span>
     </label>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.09-1.92 3.27-4.74 3.27-8.1Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.15a11 11 0 0 0 0 9.9l3.69-2.84Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.36c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0a11 11 0 0 0-9.85 7.05l3.69 2.84c.87-2.6 3.3-5.53 6.16-5.53Z"
+      />
+    </svg>
   );
 }
