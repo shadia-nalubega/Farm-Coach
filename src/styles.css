@@ -849,6 +849,7 @@
 
 .auth-home {
   gap: 0.4rem;
+  margin-left: auto;
   color: #415447;
   font-size: 0.7rem;
   font-weight: 600;
