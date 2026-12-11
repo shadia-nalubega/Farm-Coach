@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Eye, EyeOff, Sprout } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Sprout } from "lucide-react";
 import farmImage from "@/assets/hero-farm.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -140,173 +140,178 @@ export function AuthPage({ initialSignup = false }: { initialSignup?: boolean })
   return (
     <main className="auth-page">
       <section className="auth-card" aria-label="Farm Coach account access">
-        <img src={farmImage} alt="Green farmland in Uganda" className="auth-landscape" />
-        <div className="auth-panel">
-          <div className="auth-content">
-            {!recovery && !signedIn && (
-              <nav className="auth-tabs" aria-label="Account access">
-                <Link
-                  to="/signup"
-                  aria-current={signup ? "page" : undefined}
-                  className={`auth-tab${signup ? " auth-tab-active" : ""}`}
-                >
-                  Sign up
-                </Link>
-                <Link
-                  to="/auth"
-                  aria-current={!signup ? "page" : undefined}
-                  className={`auth-tab${!signup ? " auth-tab-active" : ""}`}
-                >
-                  Log in
-                </Link>
-              </nav>
-            )}
-            <h1 className="auth-title">
-              {recovery
-                ? "Reset your password"
-                : signedIn
-                  ? "Welcome to Farm Coach"
+        <header className="auth-header">
+          <Link to="/" className="auth-header-brand" aria-label="Farm Coach home">
+            <span className="auth-brand-icon">
+              <Sprout aria-hidden="true" />
+            </span>
+            <strong>Farm Coach</strong>
+          </Link>
+          <Link to="/" className="auth-home">
+            <ArrowLeft aria-hidden="true" />
+            Back to home
+          </Link>
+        </header>
+        <div className="auth-stage">
+          <img src={farmImage} alt="Green farmland in Uganda" className="auth-landscape" />
+          <div className="auth-panel">
+            <div className="auth-content">
+              {!recovery && !signedIn && (
+                <nav className="auth-tabs" aria-label="Account access">
+                  <Link
+                    to="/signup"
+                    aria-current={signup ? "page" : undefined}
+                    className={`auth-tab${signup ? " auth-tab-active" : ""}`}
+                  >
+                    Sign up
+                  </Link>
+                  <Link
+                    to="/auth"
+                    aria-current={!signup ? "page" : undefined}
+                    className={`auth-tab${!signup ? " auth-tab-active" : ""}`}
+                  >
+                    Log in
+                  </Link>
+                </nav>
+              )}
+              <h1 className="auth-title">
+                {recovery
+                  ? "Reset your password"
+                  : signedIn
+                    ? "Welcome to Farm Coach"
+                    : signup
+                      ? "Create an account"
+                      : "Welcome back"}
+              </h1>
+              <p className="auth-description">
+                {recovery
+                  ? "Choose a new password for your account."
                   : signup
-                    ? "Create an account"
-                    : "Welcome back"}
-            </h1>
-            <p className="auth-description">
-              {recovery
-                ? "Choose a new password for your account."
-                : signup
-                  ? "Start farming with a clearer plan."
-                  : "Log in to your farming workspace and continue where you left off."}
-            </p>
-            {signedIn && !recovery ? (
-              <div className="auth-form-stack">
-                <Button className="auth-submit" onClick={() => void continueAfterAuth()}>
-                  Open my dashboard <ArrowRight aria-hidden="true" />
-                </Button>
-                <p className="auth-note">Your account is signed in.</p>
-              </div>
-            ) : recovery ? (
-              <form
-                className="auth-form-stack"
-                onSubmit={async (event) => {
-                  event.preventDefault();
-                  const { error } = await authClient().auth.updateUser({ password });
-                  setMessage(error?.message ?? "Password updated. You can now log in.");
-                  if (!error) setRecovery(false);
-                }}
-              >
-                <PasswordInput
-                  label="New password"
-                  value={password}
-                  onChange={setPassword}
-                  visible={showPassword}
-                  onToggle={() => setShowPassword(!showPassword)}
-                  minLength={8}
-                />
-                <Button className="auth-submit" type="submit">
-                  Update password <ArrowRight aria-hidden="true" />
-                </Button>
-              </form>
-            ) : (
-              <>
-                <form className="auth-form-stack" onSubmit={submit}>
-                  {signup && (
-                    <label className="auth-field">
-                      Full name
-                      <input
-                        required
-                        autoComplete="name"
-                        className="auth-input"
-                        placeholder="Your full name"
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                      />
-                    </label>
-                  )}
-                  <label className="auth-field">
-                    Email address
-                    <input
-                      type="email"
-                      required
-                      autoComplete="email"
-                      className="auth-input"
-                      placeholder="name@example.com"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                    />
-                  </label>
+                    ? "Start farming with a clearer plan."
+                    : "Log in to your farming workspace and continue where you left off."}
+              </p>
+              {signedIn && !recovery ? (
+                <div className="auth-form-stack">
+                  <Button className="auth-submit" onClick={() => void continueAfterAuth()}>
+                    Open my dashboard <ArrowRight aria-hidden="true" />
+                  </Button>
+                  <p className="auth-note">Your account is signed in.</p>
+                </div>
+              ) : recovery ? (
+                <form
+                  className="auth-form-stack"
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    const { error } = await authClient().auth.updateUser({ password });
+                    setMessage(error?.message ?? "Password updated. You can now log in.");
+                    if (!error) setRecovery(false);
+                  }}
+                >
                   <PasswordInput
-                    label="Password"
+                    label="New password"
                     value={password}
                     onChange={setPassword}
                     visible={showPassword}
                     onToggle={() => setShowPassword(!showPassword)}
-                    minLength={signup ? 8 : undefined}
+                    minLength={8}
                   />
-                  {signup && (
-                    <label className="auth-field">
-                      Confirm password
-                      <input
-                        type="password"
-                        required
-                        autoComplete="new-password"
-                        minLength={8}
-                        className="auth-input"
-                        placeholder="Enter your password again"
-                        value={confirmPassword}
-                        onChange={(event) => setConfirmPassword(event.target.value)}
-                      />
-                    </label>
-                  )}
-                  {!signup && (
-                    <div className="auth-forgot">
-                      <button type="button" onClick={() => void resetPassword()}>
-                        Forgot password?
-                      </button>
-                    </div>
-                  )}
-                  <Button className="auth-submit" type="submit" disabled={busy}>
-                    {busy ? "Please wait…" : signup ? "Create account" : "Log in"}
-                    {!busy && <ArrowRight aria-hidden="true" />}
+                  <Button className="auth-submit" type="submit">
+                    Update password <ArrowRight aria-hidden="true" />
                   </Button>
                 </form>
-                <div className="auth-divider">
-                  <span />
-                  or continue with
-                  <span />
-                </div>
-                <Button
-                  variant="outline"
-                  className="auth-google"
-                  disabled={busy}
-                  onClick={() => void google()}
-                >
-                  <GoogleMark />
-                  Continue with Google
-                </Button>
-              </>
-            )}
-            {message && (
-              <p role="status" className="auth-message">
-                {message}
-              </p>
-            )}
-            {!signedIn && !recovery && (
-              <p className="auth-switch">
-                {signup ? "Already have an account?" : "New to Farm Coach?"}{" "}
-                <Link to={signup ? "/auth" : "/signup"}>
-                  {signup ? "Log in" : "Create an account"}
-                </Link>
-              </p>
-            )}
-            <Link to="/" className="auth-brand" aria-label="Farm Coach home">
-              <span className="auth-brand-icon">
-                <Sprout aria-hidden="true" />
-              </span>
-              <span>
-                <strong>Farm Coach</strong>
-                <small>Smart Farming Guidance</small>
-              </span>
-            </Link>
+              ) : (
+                <>
+                  <form className="auth-form-stack" onSubmit={submit}>
+                    {signup && (
+                      <label className="auth-field">
+                        Full name
+                        <input
+                          required
+                          autoComplete="name"
+                          className="auth-input"
+                          placeholder="Your full name"
+                          value={name}
+                          onChange={(event) => setName(event.target.value)}
+                        />
+                      </label>
+                    )}
+                    <label className="auth-field">
+                      Email address
+                      <input
+                        type="email"
+                        required
+                        autoComplete="email"
+                        className="auth-input"
+                        placeholder="name@example.com"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                      />
+                    </label>
+                    <PasswordInput
+                      label="Password"
+                      value={password}
+                      onChange={setPassword}
+                      visible={showPassword}
+                      onToggle={() => setShowPassword(!showPassword)}
+                      minLength={signup ? 8 : undefined}
+                    />
+                    {signup && (
+                      <label className="auth-field">
+                        Confirm password
+                        <input
+                          type="password"
+                          required
+                          autoComplete="new-password"
+                          minLength={8}
+                          className="auth-input"
+                          placeholder="Enter your password again"
+                          value={confirmPassword}
+                          onChange={(event) => setConfirmPassword(event.target.value)}
+                        />
+                      </label>
+                    )}
+                    {!signup && (
+                      <div className="auth-forgot">
+                        <button type="button" onClick={() => void resetPassword()}>
+                          Forgot password?
+                        </button>
+                      </div>
+                    )}
+                    <Button className="auth-submit" type="submit" disabled={busy}>
+                      {busy ? "Please wait…" : signup ? "Create account" : "Log in"}
+                      {!busy && <ArrowRight aria-hidden="true" />}
+                    </Button>
+                  </form>
+                  <div className="auth-divider">
+                    <span />
+                    or continue with
+                    <span />
+                  </div>
+                  <Button
+                    variant="outline"
+                    className="auth-google"
+                    disabled={busy}
+                    onClick={() => void google()}
+                  >
+                    <GoogleMark />
+                    Continue with Google
+                  </Button>
+                </>
+              )}
+              {message && (
+                <p role="status" className="auth-message">
+                  {message}
+                </p>
+              )}
+              {!signedIn && !recovery && (
+                <p className="auth-switch">
+                  {signup ? "Already have an account?" : "New to Farm Coach?"}{" "}
+                  <Link to={signup ? "/auth" : "/signup"}>
+                    {signup ? "Log in" : "Create an account"}
+                  </Link>
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </section>
